@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7efff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="成长自习室">
+<link rel="manifest" href="manifest.webmanifest">
+<title>180天成长自习室</title>
+<style>
+:root{--ink:#393348;--muted:#81798f;--pink:#f6dce8;--lav:#e9e0ff;--mint:#dff3e9;--cream:#fffaf4;--line:#eee7f1;--accent:#8b72bd}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#fff8f4,#f7f1ff 55%,#effaf5);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+main{max-width:620px;margin:auto;padding:18px 0 40px}.hero{padding:22px;border-radius:26px;background:linear-gradient(135deg,#f8e3ec,#ece5ff 65%,#e5f5eb);box-shadow:0 8px 28px #78618a14}
+.eyebrow{font-size:12px;letter-spacing:2px;color:#776987}.hero h1{font-size:25px;margin:8px 0}.hero p{margin:6px 0;color:#665d75;font-size:13px;line-height:1.6}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.date{font-size:13px;color:var(--muted);margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}.stat,.panel{background:#ffffffd9;border:1px solid #fff;border-radius:19px;padding:14px;box-shadow:0 5px 18px #5e4a7110}.stat strong{display:block;font-size:22px}.stat span{font-size:11px;color:var(--muted)}
+.panel{margin:12px 0}.panel h2{font-size:16px;margin:0 0 12px}.sub{font-size:12px;color:var(--muted);font-weight:400}
+.progress{height:9px;border-radius:20px;background:#f0ebf3;overflow:hidden}.progress i{display:block;height:100%;background:linear-gradient(90deg,#d69dbb,#9b88d2,#9bcdb5);border-radius:20px;width:0}
+.task{display:flex;gap:11px;padding:12px 0;border-top:1px solid var(--line);align-items:flex-start}.task:first-of-type{border-top:0}.task input{width:21px;height:21px;accent-color:#9a83c9;margin:1px 0 0}.task label{flex:1;font-size:14px;line-height:1.45}.task small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.task.done label{text-decoration:line-through;color:#aaa2b0}
+.tag{display:inline-block;font-size:10px;border-radius:20px;padding:3px 8px;margin-right:5px;background:#f5e8ef;color:#956d83}.tag.spanish{background:#fff0d9;color:#9c7844}.tag.ai{background:#e8e3fb;color:#7766a7}.tag.review{background:#e4f3eb;color:#57866c}
+button{border:0;border-radius:14px;padding:10px 13px;background:#8d79b7;color:white;font-size:12px;font-weight:600}button.secondary{background:#f1edf6;color:#716482}button:active{transform:scale(.98)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.weekgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day{background:#f5f1f7;border-radius:9px;text-align:center;padding:8px 0;font-size:10px;color:#887e92}.day.done{background:#dff1e6;color:#4e8666}.day.today{outline:2px solid #a18ac9}
+select{border:1px solid var(--line);background:white;border-radius:10px;padding:8px;color:var(--ink);max-width:145px}
+footer{text-align:center;color:#a49aaa;font-size:11px;padding:18px}
+</style>
+</head>
+<body><main>
+<section class="hero">
+<div class="eyebrow">YOUR 180-DAY JOURNEY</div><h1>🌷 180天成长自习室</h1>
+<p>每天进步一点点。英语表达 · 西班牙语入门 · AI创作 · 睡前阅读</p>
+<div class="row date"><span id="todayText"></span><span id="phaseText"></span></div>
+</section>
+<div class="stats">
+<div class="stat"><strong id="totalDone">0</strong><span>累计完成任务</span></div>
+<div class="stat"><strong id="streak">0</strong><span>连续打卡天数</span></div>
+<div class="stat"><strong id="percent">0%</strong><span>180天进度</span></div>
+</div>
+<section class="panel">
+<div class="row"><h2>🌱 半年成长进度</h2><span class="sub" id="dayLabel">第1天 / 180天</span></div>
+<div class="progress"><i id="overallBar"></i></div>
+<p class="sub" id="phaseDesc" style="line-height:1.6;margin-bottom:0"></p>
+</section>
+<section class="panel">
+<div class="row"><h2>📅 今天的学习任务</h2><span class="sub">约2小时</span></div>
+<div id="tasks"></div>
+<div class="row" style="margin-top:12px"><span class="sub" id="dailySummary">今日完成 0 / 4</span><button class="secondary" id="resetToday">重置今天</button></div>
+</section>
+<section class="panel">
+<div class="row"><h2>🗓️ 本周打卡</h2><span class="sub">完成任意学习任务即算打卡</span></div>
+<div class="weekgrid" id="week"></div>
+</section>
+<section class="panel">
+<h2>⏰ 建议学习时间</h2>
+<p class="sub" style="line-height:1.9;margin:0">午休 12:00–12:30：英语听力/跟读<br>19:00–20:00：英语口语与听力<br>20:00–20:25：西班牙语<br>20:35–21:10：AI学习与实践<br>睡前 20–30分钟：自由阅读（不计入2小时）</p>
+</section>
+<section class="panel">
+<h2>📚 学习资源</h2>
+<p class="sub" style="line-height:2;margin:0">英语：<a href="https://learnenglish.britishcouncil.org/" target="_blank">British Council</a> · <a href="https://www.bbc.co.uk/learningenglish" target="_blank">BBC Learning English</a><br>西语：<a href="https://www.dreamingspanish.com/" target="_blank">Dreaming Spanish</a> · <a href="https://www.languagetransfer.org/" target="_blank">Language Transfer</a><br>AI：<a href="https://academy.openai.com/" target="_blank">OpenAI Academy</a> · <a href="https://www.capcut.com/" target="_blank">CapCut</a></p>
+</section>
+<section class="panel">
+<h2>⚙️ 数据与设置</h2>
+<p class="sub">打卡记录自动保存在当前手机的浏览器中。清除浏览器数据或更换设备可能导致记录丢失。</p>
+<div class="actions"><button class="secondary" id="export">导出打卡备份</button><button class="secondary" id="importBtn">导入备份</button><button class="secondary" id="restart">重新设定第1天</button></div>
+<input id="fileInput" type="file" accept="application/json" hidden>
+</section>
+<footer>慢慢来，也是在向前走。✨</footer>
+</main>
+<script>
+const phases=[
+{end:30,name:"第1月 · 建立基础",desc:"养成稳定学习节奏；英语复习基础表达，西语熟悉发音，AI了解常用工具。"},
+{end:60,name:"第2月 · 实际运用",desc:"增加真实场景表达；练习西语基础句型，开始用AI提高日常工作效率。"},
+{end:90,name:"第3月 · 视频入门",desc:"英语持续输入输出；西语积累高频词；完成AI短视频的基础练习。"},
+{end:120,name:"第4月 · 短剧进阶",desc:"练习多镜头叙事、角色一致性、配音与剪辑，完成短剧小样。"},
+{end:150,name:"第5月 · 综合提升",desc:"英语向B2/雅思入门靠近；西语巩固A1；制作更完整的AI视频。"},
+{end:180,name:"第6月 · 综合实战",desc:"完成英语口语展示、西语A1复盘和一部2–3分钟AI短剧/动画作品。"}
+];
+const english=[
+"听一段英语材料10–15分钟，记下5个实用表达","跟读英语材料10分钟，模仿语音语调","用英语介绍今天做的一件事，录音1分钟","练习5个工作/生活场景句型，并造句","看一段英语短视频，复述主要内容","和AI进行10分钟英语对话，纠正表达","复习本周表达，整理个人口语词库"
+];
+const spanish=[
+"学习西班牙语字母与发音，跟读10分钟","学习问候、自我介绍和礼貌用语","学习数字、日期与常见时间表达","学习5个高频动词及简单例句","听一节入门课程，记录5个新词","用西语说出自己的姓名、职业和爱好","复习本周词汇，尝试说5句完整句子"
+];
+const ai=[
+"了解一个AI工具的核心功能，写下3个用途","用AI优化一封工作邮件或一段文案","练习写提示词：主体、场景、风格、镜头","构思一个15–30秒短视频脚本","生成一组角色/场景素材并比较效果","练习剪辑：字幕、配音、转场或节奏","整理本周AI作品与提示词，记录一个改进点"
+];
+const extra=[
+"睡前阅读20分钟，写下一句收获","整理今天学到的3个知识点","回顾本周目标，选出下周最重要的一件事","轻松复习，不追求新内容"
+];
+const storeKey="growth-study-room-v1";
+let data=JSON.parse(localStorage.getItem(storeKey)||"null")||{start:new Date().toISOString().slice(0,10),checks:{}};
+function save(){localStorage.setItem(storeKey,JSON.stringify(data))}
+function localKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dateAt(offset){let d=new Date();d.setDate(d.getDate()+offset);return localKey(d)}
+function dayNumber(){let a=new Date(data.start+"T12:00:00"),b=new Date();b.setHours(12,0,0,0);return Math.max(1,Math.min(180,Math.floor((b-a)/86400000)+1))}
+function pick(arr,n){return arr[n%arr.length]}
+function tasksFor(n){
+ let week=Math.floor((n-1)/7),d=(n-1)%7,phase=Math.floor((n-1)/30);
+ let e=pick(english,week*3+d),s=pick(spanish,week*2+d),a=pick(ai,week*4+d);
+ if(phase>=2 && d===4)a="制作一个30–60秒AI视频片段，尝试控制角色和画面风格";
+ if(phase>=3 && d===5)a="制作短剧的一个镜头：画面、配音或字幕至少完成一项";
+ if(phase>=4 && d===2)e="完成一段2分钟英语口语表达，回听并修正3处";
+ if(phase>=5 && d===6)a="推进最终2–3分钟AI短剧/动画作品，记录下一步";
+ return [
+ {id:"en",type:"英语",cls:"",time:"60分钟",name:e},
+ {id:"es",type:"西班牙语",cls:"spanish",time:"25分钟",name:s},
+ {id:"ai",type:"AI实践",cls:"ai",time:"35分钟",name:a},
+ {id:"read",type:"睡前阅读",cls:"review",time:"20–30分钟 · 不计入2小时",name:pick(extra,n-1)}
+ ];
+}
+function render(){
+ const n=dayNumber(),phase=phases.findIndex(p=>n<=p.end),p=phases[phase],today=dateAt(0),checks=data.checks[today]||{};
+ document.getElementById("todayText").textContent=new Date().toLocaleDateString("zh-CN",{year:"numeric",month:"long",day:"numeric",weekday:"long"});
+ document.getElementById("phaseText").textContent=p.name;document.getElementById("dayLabel").textContent=`第${n}天 / 180天`;
+ document.getElementById("phaseDesc").textContent=p.desc;
+ const tasks=tasksFor(n),done=tasks.filter(t=>checks[t.id]).length;
+ document.getElementById("tasks").innerHTML=tasks.map(t=>`<div class="task ${checks[t.id]?'done':''}"><input type="checkbox" id="${t.id}" data-id="${t.id}" ${checks[t.id]?'checked':''}><label for="${t.id}"><span class="tag ${t.cls}">${t.type}</span><b>${t.name}</b><small>${t.time}</small></label></div>`).join("");
+ document.querySelectorAll("#tasks input").forEach(el=>el.addEventListener("change",e=>{let k=e.target.dataset.id;data.checks[today]=data.checks[today]||{};data.checks[today][k]=e.target.checked;save();render()}));
+ document.getElementById("dailySummary").textContent=`今日完成 ${done} / 4`;
+ let days=Object.keys(data.checks),total=days.reduce((sum,k)=>sum+Object.values(data.checks[k]).filter(Boolean).length,0);
+ let active=days.filter(k=>Object.values(data.checks[k]).some(Boolean)).sort();
+ let streak=0,cur=new Date();cur.setHours(12,0,0,0);
+ while(true){let key=localKey(cur);if(data.checks[key]&&Object.values(data.checks[key]).some(Boolean)){streak++;cur.setDate(cur.getDate()-1)}else break}
+ document.getElementById("totalDone").textContent=total;document.getElementById("streak").textContent=streak;
+ let pct=Math.round(n/180*100);document.getElementById("percent").textContent=pct+"%";document.getElementById("overallBar").style.width=pct+"%";
+ let week=document.getElementById("week");week.innerHTML="";
+ let now=new Date();let monday=new Date(now);monday.setDate(now.getDate()-(now.getDay()+6)%7);
+ ["一","二","三","四","五","六","日"].forEach((w,i)=>{let d=new Date(monday);d.setDate(monday.getDate()+i);let key=localKey(d),isDone=data.checks[key]&&Object.values(data.checks[key]).some(Boolean);let el=document.createElement("div");el.className="day"+(isDone?" done":"")+(key===today?" today":"");el.innerHTML=`${w}<br>${d.getDate()}${isDone?" ✓":""}`;week.appendChild(el)});
+}
+document.getElementById("resetToday").onclick=()=>{if(confirm("确定清空今天的打卡吗？")){delete data.checks[dateAt(0)];save();render()}};
+document.getElementById("restart").onclick=()=>{if(confirm("将从今天重新开始第1天。现有打卡记录会保留，但计划起点会改变。确定吗？")){data.start=dateAt(0);save();render()}};
+document.getElementById("export").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="成长自习室打卡备份.json";a.click();URL.revokeObjectURL(a.href)};
+document.getElementById("importBtn").onclick=()=>document.getElementById("fileInput").click();
+document.getElementById("fileInput").onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!x.start||!x.checks)throw 0;data=x;save();render();alert("备份导入成功")}catch{alert("文件格式不正确")}};
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+render();
+</script>
+</body></html>
